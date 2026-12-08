@@ -5,11 +5,12 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>JobFinder AI</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.8.0/mammoth.browser.min.js"></script>
 <style>
 *{box-sizing:border-box}
 body{margin:0;background:#f3f6fb;color:#172033;font-family:Arial,sans-serif}
-header{background:#142b4a;color:white;padding:24px 18px}
-header h1{margin:0 0 8px}
+header{background:#142b4a;color:white;padding:22px 16px}
 main{max-width:900px;margin:22px auto;padding:0 14px}
 .panel{background:white;padding:20px;border-radius:14px;margin-bottom:18px;box-shadow:0 3px 14px #142b4a12}
 label{display:block;font-weight:bold;margin:13px 0 7px}
@@ -21,23 +22,31 @@ button:disabled{opacity:.6}
 .meta{color:#536174;font-size:14px;line-height:1.7}
 .apply{display:inline-block;margin-top:12px;color:#075fc4;font-weight:bold}
 .status{padding:10px;background:#eef4fc;border-radius:8px;margin-top:12px}
-.small{font-size:13px;color:#687587}
+.small{font-size:13px;color:#687587;line-height:1.5}
+.score{font-weight:bold;color:#087443}
 </style>
 </head>
 <body>
 <header>
-<h1>JobFinder AI</h1>
-<p>Live job search dashboard</p>
+<h1>🤖 JobFinder AI</h1>
+<p>Live job search and CV matching dashboard</p>
 </header>
-
 <main>
+
 <section class="panel">
-<h2>Search jobs</h2>
+<h2>📄 Upload your CV</h2>
+<p class="small">PDF, DOCX or TXT. Your CV is read inside your browser and is not uploaded to our server.</p>
+<label for="cvFile">Select CV</label>
+<input id="cvFile" type="file" accept=".pdf,.docx,.txt">
+<div id="cvStatus" class="status">No CV selected.</div>
+</section>
 
-<label>Job title / keyword</label>
-<input id="keyword" value="technician" placeholder="e.g. technician">
+<section class="panel">
+<h2>🔎 Search Jobs</h2>
+<label for="keyword">Job title / keyword</label>
+<input id="keyword" value="technician" placeholder="technician, helper, production">
 
-<label>Country / region</label>
+<label for="country">Country / region</label>
 <select id="country">
 <option value="europe">Europe</option>
 <option value="uk">United Kingdom</option>
@@ -48,99 +57,149 @@ button:disabled{opacity:.6}
  Prioritize visa sponsorship listings
 </label>
 
-<button id="searchBtn" onclick="searchJobs()">Search live jobs</button>
+<button id="searchBtn" onclick="searchJobs()">Search and Match Jobs</button>
 <div id="status" class="status">Ready to search.</div>
-<p class="small">Source: Arbeitnow job board API. Sponsorship and work-permit eligibility must be confirmed with each employer.</p>
+<p class="small">Job source: Arbeitnow. Sponsorship and work permit eligibility must be confirmed with each employer.</p>
 </section>
 
 <section class="panel">
-<h2>Search results</h2>
-<div id="results">Search to see available jobs.</div>
+<h2>🎯 Job Results</h2>
+<div id="results">Upload your CV and search for jobs.</div>
 </section>
 
 <section class="panel">
-<h3>Agent status</h3>
+<h3>Agent Status</h3>
 <p>Live job search: Connected</p>
+<p>CV matching: Browser-based keyword matching</p>
 <p>Automatic applications: Not connected</p>
 <p>Email sending: Not connected</p>
-<p class="small">This dashboard does not submit applications or send emails yet.</p>
+<p class="small">Apply opens the employer's job page. It does not submit the application automatically.</p>
 </section>
+
 </main>
 
 <script>
-const API = "https://jobfinder-ai-agent.sajidaleedahri.workers.dev";
+const API="https://jobfinder-ai-agent.sajidaleedahri.workers.dev";
+let cvText="";
 
-function escapeHTML(value) {
-  return String(value ?? "").replace(/[&<>"']/g, char => ({
-    "&":"&amp;","<":"&lt;",">":"&gt;",
-    '"':"&quot;","'":"&#39;"
-  })[char]);
+if(window.pdfjsLib){
+pdfjsLib.GlobalWorkerOptions.workerSrc=
+"https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
 }
 
-async function searchJobs() {
-  const keyword = document.getElementById("keyword").value.trim();
-  const country = document.getElementById("country").value;
-  const visa = document.getElementById("visa").checked;
-  const button = document.getElementById("searchBtn");
-  const status = document.getElementById("status");
-  const results = document.getElementById("results");
+function escapeHTML(value){
+return String(value??"").replace(/[&<>"']/g,c=>({
+"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+})[c]);
+}
 
-  button.disabled = true;
-  status.textContent = "Searching live jobs...";
-  results.textContent = "Please wait...";
+document.getElementById("cvFile").addEventListener("change",async function(){
+const file=this.files[0];
+const box=document.getElementById("cvStatus");
+cvText="";
+if(!file){box.textContent="No CV selected.";return;}
+box.textContent="Reading CV...";
 
-  try {
-    const params = new URLSearchParams({
-      q: keyword,
-      country: country,
-      visa_sponsorship: String(visa)
-    });
+try{
+const ext=file.name.split(".").pop().toLowerCase();
 
-    const response = await fetch(`${API}/api/jobs?${params}`);
-    if (!response.ok) throw new Error("Job server returned an error.");
+if(ext==="txt"){
+cvText=await file.text();
+}else if(ext==="pdf"){
+if(!window.pdfjsLib)throw new Error("PDF reader unavailable.");
+const pdf=await pdfjsLib.getDocument({data:await file.arrayBuffer()}).promise;
+const pages=[];
+for(let i=1;i<=pdf.numPages;i++){
+const page=await pdf.getPage(i);
+const content=await page.getTextContent();
+pages.push(content.items.map(x=>x.str).join(" "));
+}
+cvText=pages.join(" ");
+}else if(ext==="docx"){
+if(!window.mammoth)throw new Error("DOCX reader unavailable.");
+const result=await mammoth.extractRawText({arrayBuffer:await file.arrayBuffer()});
+cvText=result.value;
+}else{
+throw new Error("Please select PDF, DOCX or TXT.");
+}
 
-    const data = await response.json();
-    if (!data.success) throw new Error(data.error || "Search failed.");
+if(!cvText.trim())throw new Error("No readable text found. Scanned PDFs may not work.");
+box.textContent="CV loaded successfully: "+file.name;
+}catch(e){
+cvText="";
+box.textContent="CV error: "+e.message;
+}
+});
 
-    status.textContent =
-      `${data.total} matching jobs found on page ${data.page}.`;
+function getScore(job){
+if(!cvText.trim())return 0;
+const cv=cvText.toLowerCase();
+const text=[job.title,job.company_name,job.location,job.description,...(job.tags||[])].join(" ").toLowerCase();
+const terms=[...new Set(cv.match(/[a-z][a-z+#.-]{2,}/g)||[])].filter(x=>
+!["the","and","for","with","from","this","that","have","your","you","are","was","has","will","our","job","work","experience","years","company"].includes(x)
+);
+if(!terms.length)return 0;
+const matches=terms.filter(x=>text.includes(x)).length;
+return Math.min(99,Math.round(matches/Math.min(terms.length,25)*100));
+}
 
-    if (!data.jobs || data.jobs.length === 0) {
-      results.textContent = "No matching jobs on this page. Try another keyword.";
-      return;
-    }
+async function searchJobs(){
+const keyword=document.getElementById("keyword").value.trim();
+const country=document.getElementById("country").value;
+const visa=document.getElementById("visa").checked;
+const button=document.getElementById("searchBtn");
+const status=document.getElementById("status");
+const results=document.getElementById("results");
 
-    results.innerHTML = data.jobs.map(job => {
-      const title = escapeHTML(job.title);
-      const company = escapeHTML(job.company_name);
-      const location = escapeHTML(job.location);
-      const type = escapeHTML((job.job_types || []).join(", "));
-      const tags = escapeHTML((job.tags || []).join(", "));
-      const url = job.url || "#";
+button.disabled=true;
+status.textContent="Searching live jobs...";
+results.textContent="Please wait...";
 
-      return `
-        <article class="job">
-          <h3>${title}</h3>
-          <div class="meta">
-            <b>Company:</b> ${company}<br>
-            <b>Location:</b> ${location}<br>
-            <b>Type:</b> ${type || "Not specified"}<br>
-            <b>Category:</b> ${tags || "Not specified"}<br>
-            <b>Visa filter:</b> ${visa ? "Requested" : "Off"}
-          </div>
-          <p class="small">Visa sponsorship is not independently verified. Confirm directly with the employer.</p>
-          <a class="apply" href="${escapeHTML(url)}" target="_blank" rel="noopener noreferrer">View job / Apply ↗</a>
-        </article>`;
-    }).join("");
+try{
+const params=new URLSearchParams({
+q:keyword,
+country:country,
+visa_sponsorship:String(visa)
+});
+const response=await fetch(`${API}/api/jobs?${params}`);
+if(!response.ok)throw new Error("Job server error.");
+const data=await response.json();
+if(!data.success)throw new Error(data.error||"Search failed.");
 
-  } catch (error) {
-    status.textContent = "Could not load jobs: " + error.message;
-    results.textContent = "Please try again.";
-  } finally {
-    button.disabled = false;
-  }
+const jobs=(data.jobs||[]).map(job=>({...job,matchScore:getScore(job)}));
+if(cvText.trim())jobs.sort((a,b)=>b.matchScore-a.matchScore);
+
+status.textContent=jobs.length+" jobs found on page "+data.page+".";
+
+if(!jobs.length){
+results.textContent="No jobs found. Try another keyword.";
+return;
+}
+
+results.innerHTML=jobs.map(job=>{
+const url=job.url||"#";
+return `
+<article class="job">
+<h3>${escapeHTML(job.title)}</h3>
+<div class="meta">
+<b>Company:</b> ${escapeHTML(job.company_name)}<br>
+<b>Location:</b> ${escapeHTML(job.location)}<br>
+<b>Type:</b> ${escapeHTML((job.job_types||[]).join(", ")||"Not specified")}<br>
+<b>Category:</b> ${escapeHTML((job.tags||[]).join(", ")||"Not specified")}
+</div>
+${cvText.trim()?`<p class="score">CV keyword match: ${job.matchScore}%</p>`:""}
+<p class="small">Visa sponsorship is not independently verified. Confirm with the employer.</p>
+<a class="apply" href="${escapeHTML(url)}" target="_blank" rel="noopener noreferrer">View Job / Apply ↗</a>
+</article>`;
+}).join("");
+
+}catch(e){
+status.textContent="Search failed: "+e.message;
+results.textContent="Please try again.";
+}finally{
+button.disabled=false;
+}
 }
 </script>
 </body>
-  </html>
-  
+</html>
