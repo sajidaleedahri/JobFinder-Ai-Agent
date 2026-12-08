@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>JobFinder AI</title>
+<style>
+:root{--bg:#0b1220;--panel:#121c2e;--line:#26354d;--text:#eef4ff;--muted:#9aabc4;--blue:#3478f6;--green:#19b77a}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px system-ui,-apple-system,Segoe UI,sans-serif}
+header{padding:20px 18px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;background:#0e1727;position:sticky;top:0}
+.brand{font-weight:800;font-size:20px}.brand span{color:#68a0ff}.pill{font-size:12px;color:#b8c8df;border:1px solid var(--line);padding:5px 9px;border-radius:20px}
+main{max-width:950px;margin:25px auto;padding:0 15px}.hero{padding:25px 20px;background:linear-gradient(130deg,#172b4c,#121c2e);border:1px solid var(--line);border-radius:18px}
+h1{font-size:27px;margin:0 0 8px}.sub{color:var(--muted);line-height:1.5;margin:0}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:16px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:15px;padding:17px}
+.card h2{font-size:16px;margin:0 0 12px}.stat{font-size:26px;font-weight:800}.muted{color:var(--muted);font-size:13px}
+label{display:block;margin:12px 0 6px;color:#c9d6e8;font-size:13px}
+input,textarea,select{width:100%;background:#0b1423;border:1px solid var(--line);border-radius:9px;padding:12px;color:var(--text);font:inherit}
+textarea{min-height:85px;resize:vertical}
+button{border:0;border-radius:10px;background:var(--blue);color:white;font-weight:700;padding:12px 15px;margin-top:12px;width:100%;font:inherit}
+button.secondary{background:#26364f}button:active{opacity:.8}
+.notice{border:1px solid #66542a;background:#2a2416;color:#f3d99a;padding:12px;border-radius:10px;font-size:13px;line-height:1.45;margin-top:14px}
+.row{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:11px 0;border-bottom:1px solid var(--line)}
+.tag{color:#9dc0ff;background:#1b3152;border-radius:20px;padding:4px 8px;font-size:11px}
+footer{text-align:center;color:var(--muted);padding:25px;font-size:12px}
+@media(max-width:620px){.grid{grid-template-columns:1fr}h1{font-size:23px}}
+</style></head>
+<body>
+<header><div class="brand">🤖 JobFinder <span>AI</span></div><div class="pill">Personal job dashboard</div></header>
+<main>
+<section class="hero"><h1>Your job search, in one place.</h1><p class="sub">Search opportunities, prepare applications and keep track of every step.</p>
+<div class="notice"><b>Setup preview:</b> This is the first website dashboard. Live job search, automatic form submission and email sending are not connected yet. Do not enter passwords or email credentials here.</div></section>
+<div class="grid">
+<section class="card"><h2>🔎 Job search request</h2>
+<label for="role">Job titles / roles</label><input id="role" placeholder="e.g. Electrical Technician, Helper">
+<label for="place">Countries / locations</label><input id="place" placeholder="e.g. Pakistan, Europe">
+<label for="visa">Work authorization</label><select id="visa"><option>Employer sponsorship preferred</option><option>Any legal work opportunity</option><option>Pakistan only</option></select>
+<button onclick="saveRequest()">Save search preferences</button><p class="muted" id="saved" aria-live="polite"></p></section>
+<section class="card"><h2>📊 Application tracker</h2><div class="row"><span class="muted">Applications submitted</span><b class="stat" id="count">0</b></div><div class="row"><span class="muted">Interview requests</span><b>0</b></div><div class="row"><span class="muted">Awaiting response</span><b>0</b></div><p class="muted">Tracker becomes active when the application service is connected.</p></section>
+<section class="card"><h2>📄 CV details</h2><p class="muted">CV upload will be enabled after secure backend storage is configured.</p><label for="cvname">CV filename (optional note)</label><input id="cvname" placeholder="e.g. Sajid-Ali-CV.pdf"><button class="secondary" onclick="document.getElementById('cvnote').textContent='CV filename noted on this device only. No file uploaded.'">Add filename note</button><p class="muted" id="cvnote"></p></section>
+<section class="card"><h2>✉️ Email applications</h2><p class="muted">Email sending will require a secure email connection. Never paste your email password or app password into this page.</p><label for="email">Your contact email</label><input id="email" type="email" placeholder="you@example.com"><button class="secondary" onclick="document.getElementById('emailnote').textContent='Email shown here is only a local draft; no email was sent.'">Save draft contact</button><p class="muted" id="emailnote"></p></section>
+</div>
+<section class="card" style="margin-top:14px"><h2>🧭 Agent activity</h2><div class="row"><span class="muted">Website dashboard</span><span class="tag">Preview ready</span></div><div class="row"><span class="muted">Live job search connection</span><span class="tag">Not connected</span></div><div class="row"><span class="muted">Automatic applications / email</span><span class="tag">Not connected</span></div></section>
+</main><footer>JobFinder AI · Early dashboard preview</footer>
+<script>
+function saveRequest(){const d={roles:document.getElementById('role').value,locations:document.getElementById('place').value,authorization:document.getElementById('visa').value};try{localStorage.setItem('jobfinder_preferences',JSON.stringify(d));document.getElementById('saved').textContent='Preferences saved in this browser on this device.'}catch(e){document.getElementById('saved').textContent='Could not save preferences in this browser.'}}
+</script></body></html>
