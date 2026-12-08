@@ -38,9 +38,7 @@ button:disabled{opacity:.6}
 <h1>🤖 JobFinder AI</h1>
 <p>Live job search, CV matching and application tracker</p>
 </header>
-
 <main>
-
 <section class="panel">
 <h2>📄 Upload Your CV</h2>
 <p class="small">PDF, DOCX or TXT. CV is processed inside your browser and is not uploaded to our server.</p>
@@ -53,18 +51,15 @@ button:disabled{opacity:.6}
 <h2>🔎 Search Jobs</h2>
 <label for="keyword">Job title / keyword</label>
 <input id="keyword" value="technician" placeholder="technician, helper, production">
-
 <label for="country">Country / region</label>
 <select id="country">
 <option value="europe">Europe</option>
 <option value="uk">United Kingdom</option>
 </select>
-
 <label>
 <input id="visa" type="checkbox" checked style="width:auto">
- Prioritize visa sponsorship listings
+Prioritize visa sponsorship listings
 </label>
-
 <button id="searchBtn" onclick="searchJobs()">Search and Match Jobs</button>
 <div id="searchStatus" class="status">Ready to search.</div>
 <p class="small">Source: Arbeitnow. Sponsorship and work permit eligibility must be confirmed with each employer.</p>
@@ -95,7 +90,6 @@ button:disabled{opacity:.6}
 <p>Email sending: Not connected</p>
 <p class="small">Apply opens the employer's website. This dashboard does not automatically submit applications or send emails.</p>
 </section>
-
 </main>
 
 <script>
@@ -117,9 +111,8 @@ return ["https:","http:"].includes(u.protocol)?u.href:"#";
 }
 
 function getSaved(){
-try{
-return JSON.parse(localStorage.getItem("jobfinder_saved")||"[]");
-}catch(e){return [];}
+try{return JSON.parse(localStorage.getItem("jobfinder_saved")||"[]");}
+catch(e){return [];}
 }
 
 function saveData(items){
@@ -137,13 +130,10 @@ const box=document.getElementById("cvStatus");
 cvText="";
 if(!file){box.textContent="No CV selected.";return;}
 box.textContent="Reading CV...";
-
 try{
 const ext=file.name.split(".").pop().toLowerCase();
-
-if(ext==="txt"){
-cvText=await file.text();
-}else if(ext==="pdf"){
+if(ext==="txt"){cvText=await file.text();}
+else if(ext==="pdf"){
 if(!window.pdfjsLib)throw new Error("PDF reader unavailable.");
 const pdf=await pdfjsLib.getDocument({data:await file.arrayBuffer()}).promise;
 const pages=[];
@@ -157,16 +147,10 @@ cvText=pages.join(" ");
 if(!window.mammoth)throw new Error("DOCX reader unavailable.");
 const result=await mammoth.extractRawText({arrayBuffer:await file.arrayBuffer()});
 cvText=result.value;
-}else{
-throw new Error("Select PDF, DOCX or TXT.");
-}
-
+}else{throw new Error("Select PDF, DOCX or TXT.");}
 if(!cvText.trim())throw new Error("No readable text found. Scanned PDFs may not work.");
 box.textContent="CV loaded successfully: "+file.name;
-}catch(e){
-cvText="";
-box.textContent="CV error: "+e.message;
-}
+}catch(e){cvText="";box.textContent="CV error: "+e.message;}
 });
 
 function getScore(job){
@@ -187,34 +171,20 @@ const visa=document.getElementById("visa").checked;
 const button=document.getElementById("searchBtn");
 const status=document.getElementById("searchStatus");
 const results=document.getElementById("results");
-
 button.disabled=true;
 status.textContent="Searching live jobs...";
 results.textContent="Please wait...";
-
 try{
-const params=new URLSearchParams({
-q:keyword,country:country,visa_sponsorship:String(visa)
-});
+const params=new URLSearchParams({q:keyword,country:country,visa_sponsorship:String(visa)});
 const response=await fetch(`${API}/api/jobs?${params}`);
 if(!response.ok)throw new Error("Job server error.");
 const data=await response.json();
 if(!data.success)throw new Error(data.error||"Search failed.");
-
-currentJobs=(data.jobs||[]).map(job=>({
-...job,matchScore:getScore(job)
-}));
+currentJobs=(data.jobs||[]).map(job=>({...job,matchScore:getScore(job)}));
 if(cvText.trim())currentJobs.sort((a,b)=>b.matchScore-a.matchScore);
-
 status.textContent=currentJobs.length+" jobs found on page "+data.page+".";
-
-if(!currentJobs.length){
-results.textContent="No jobs found. Try another keyword.";
-return;
-}
-
+if(!currentJobs.length){results.textContent="No jobs found. Try another keyword.";return;}
 const saved=getSaved();
-
 results.innerHTML=currentJobs.map((job,i)=>{
 const url=safeURL(job.url);
 const already=saved.some(x=>x.url===url&&url!=="#");
@@ -233,35 +203,24 @@ ${cvText.trim()?`<p class="score">CV keyword match: ${job.matchScore}%</p>`:""}
 <button class="${already?"saved":""}" onclick="saveJob(${i})">${already?"Saved ✓":"Save Job +"}</button>
 </article>`;
 }).join("");
-
 }catch(e){
 status.textContent="Could not load jobs: "+e.message;
 results.textContent="Please try again.";
-}finally{
-button.disabled=false;
-}
+}finally{button.disabled=false;}
 }
 
 function saveJob(index){
 const job=currentJobs[index];
 if(!job)return;
 const url=safeURL(job.url);
-if(url==="#"){
-alert("This job has no valid application link.");
-return;
-}
+if(url==="#"){alert("This job has no valid application link.");return;}
 const saved=getSaved();
-if(saved.some(x=>x.url===url)){
-alert("This job is already saved.");
-return;
-}
+if(saved.some(x=>x.url===url)){alert("This job is already saved.");return;}
 saved.unshift({
 title:job.title||"Untitled job",
 company:job.company_name||"Not specified",
 location:job.location||"Not specified",
-url:url,
-status:"Interested",
-savedAt:new Date().toISOString()
+url:url,status:"Interested",savedAt:new Date().toISOString()
 });
 saveData(saved);
 renderTracker();
@@ -303,13 +262,8 @@ document.getElementById("totalCount").textContent=saved.length;
 document.getElementById("appliedCount").textContent=saved.filter(x=>x.status==="Applied").length;
 document.getElementById("interviewCount").textContent=saved.filter(x=>x.status==="Interview").length;
 document.getElementById("rejectedCount").textContent=saved.filter(x=>x.status==="Rejected").length;
-
 const box=document.getElementById("tracker");
-if(!saved.length){
-box.textContent="No saved jobs yet.";
-return;
-}
-
+if(!saved.length){box.textContent="No saved jobs yet.";return;}
 box.innerHTML=saved.map((job,i)=>`
 <article class="job">
 <h3>${escapeHTML(job.title)}</h3>
@@ -332,4 +286,5 @@ ${["Interested","Applied","Interview","Rejected"].map(s=>
 renderTracker();
 </script>
 </body>
-</html>
+ </html>
+ 
