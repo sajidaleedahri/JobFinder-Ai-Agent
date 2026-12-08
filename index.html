@@ -1,46 +1,146 @@
-<!doctype html>
+
+<!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>JobFinder AI</title>
 <style>
-:root{--bg:#0b1220;--panel:#121c2e;--line:#26354d;--text:#eef4ff;--muted:#9aabc4;--blue:#3478f6;--green:#19b77a}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px system-ui,-apple-system,Segoe UI,sans-serif}
-header{padding:20px 18px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;background:#0e1727;position:sticky;top:0}
-.brand{font-weight:800;font-size:20px}.brand span{color:#68a0ff}.pill{font-size:12px;color:#b8c8df;border:1px solid var(--line);padding:5px 9px;border-radius:20px}
-main{max-width:950px;margin:25px auto;padding:0 15px}.hero{padding:25px 20px;background:linear-gradient(130deg,#172b4c,#121c2e);border:1px solid var(--line);border-radius:18px}
-h1{font-size:27px;margin:0 0 8px}.sub{color:var(--muted);line-height:1.5;margin:0}
-.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:16px}
-.card{background:var(--panel);border:1px solid var(--line);border-radius:15px;padding:17px}
-.card h2{font-size:16px;margin:0 0 12px}.stat{font-size:26px;font-weight:800}.muted{color:var(--muted);font-size:13px}
-label{display:block;margin:12px 0 6px;color:#c9d6e8;font-size:13px}
-input,textarea,select{width:100%;background:#0b1423;border:1px solid var(--line);border-radius:9px;padding:12px;color:var(--text);font:inherit}
-textarea{min-height:85px;resize:vertical}
-button{border:0;border-radius:10px;background:var(--blue);color:white;font-weight:700;padding:12px 15px;margin-top:12px;width:100%;font:inherit}
-button.secondary{background:#26364f}button:active{opacity:.8}
-.notice{border:1px solid #66542a;background:#2a2416;color:#f3d99a;padding:12px;border-radius:10px;font-size:13px;line-height:1.45;margin-top:14px}
-.row{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:11px 0;border-bottom:1px solid var(--line)}
-.tag{color:#9dc0ff;background:#1b3152;border-radius:20px;padding:4px 8px;font-size:11px}
-footer{text-align:center;color:var(--muted);padding:25px;font-size:12px}
-@media(max-width:620px){.grid{grid-template-columns:1fr}h1{font-size:23px}}
-</style></head>
+*{box-sizing:border-box}
+body{margin:0;background:#f3f6fb;color:#172033;font-family:Arial,sans-serif}
+header{background:#142b4a;color:white;padding:24px 18px}
+header h1{margin:0 0 8px}
+main{max-width:900px;margin:22px auto;padding:0 14px}
+.panel{background:white;padding:20px;border-radius:14px;margin-bottom:18px;box-shadow:0 3px 14px #142b4a12}
+label{display:block;font-weight:bold;margin:13px 0 7px}
+input,select{width:100%;padding:12px;border:1px solid #ccd5e0;border-radius:8px;font-size:16px}
+button{background:#1769d2;color:white;border:0;padding:13px 18px;border-radius:8px;font-size:16px;font-weight:bold;margin-top:16px;width:100%}
+button:disabled{opacity:.6}
+.job{border:1px solid #e0e6ee;border-radius:10px;padding:15px;margin-top:13px}
+.job h3{margin:0 0 8px;color:#174d91}
+.meta{color:#536174;font-size:14px;line-height:1.7}
+.apply{display:inline-block;margin-top:12px;color:#075fc4;font-weight:bold}
+.status{padding:10px;background:#eef4fc;border-radius:8px;margin-top:12px}
+.small{font-size:13px;color:#687587}
+</style>
+</head>
 <body>
-<header><div class="brand">🤖 JobFinder <span>AI</span></div><div class="pill">Personal job dashboard</div></header>
+<header>
+<h1>JobFinder AI</h1>
+<p>Live job search dashboard</p>
+</header>
+
 <main>
-<section class="hero"><h1>Your job search, in one place.</h1><p class="sub">Search opportunities, prepare applications and keep track of every step.</p>
-<div class="notice"><b>Setup preview:</b> This is the first website dashboard. Live job search, automatic form submission and email sending are not connected yet. Do not enter passwords or email credentials here.</div></section>
-<div class="grid">
-<section class="card"><h2>🔎 Job search request</h2>
-<label for="role">Job titles / roles</label><input id="role" placeholder="e.g. Electrical Technician, Helper">
-<label for="place">Countries / locations</label><input id="place" placeholder="e.g. Pakistan, Europe">
-<label for="visa">Work authorization</label><select id="visa"><option>Employer sponsorship preferred</option><option>Any legal work opportunity</option><option>Pakistan only</option></select>
-<button onclick="saveRequest()">Save search preferences</button><p class="muted" id="saved" aria-live="polite"></p></section>
-<section class="card"><h2>📊 Application tracker</h2><div class="row"><span class="muted">Applications submitted</span><b class="stat" id="count">0</b></div><div class="row"><span class="muted">Interview requests</span><b>0</b></div><div class="row"><span class="muted">Awaiting response</span><b>0</b></div><p class="muted">Tracker becomes active when the application service is connected.</p></section>
-<section class="card"><h2>📄 CV details</h2><p class="muted">CV upload will be enabled after secure backend storage is configured.</p><label for="cvname">CV filename (optional note)</label><input id="cvname" placeholder="e.g. Sajid-Ali-CV.pdf"><button class="secondary" onclick="document.getElementById('cvnote').textContent='CV filename noted on this device only. No file uploaded.'">Add filename note</button><p class="muted" id="cvnote"></p></section>
-<section class="card"><h2>✉️ Email applications</h2><p class="muted">Email sending will require a secure email connection. Never paste your email password or app password into this page.</p><label for="email">Your contact email</label><input id="email" type="email" placeholder="you@example.com"><button class="secondary" onclick="document.getElementById('emailnote').textContent='Email shown here is only a local draft; no email was sent.'">Save draft contact</button><p class="muted" id="emailnote"></p></section>
-</div>
-<section class="card" style="margin-top:14px"><h2>🧭 Agent activity</h2><div class="row"><span class="muted">Website dashboard</span><span class="tag">Preview ready</span></div><div class="row"><span class="muted">Live job search connection</span><span class="tag">Not connected</span></div><div class="row"><span class="muted">Automatic applications / email</span><span class="tag">Not connected</span></div></section>
-</main><footer>JobFinder AI · Early dashboard preview</footer>
+<section class="panel">
+<h2>Search jobs</h2>
+
+<label>Job title / keyword</label>
+<input id="keyword" value="technician" placeholder="e.g. technician">
+
+<label>Country / region</label>
+<select id="country">
+<option value="europe">Europe</option>
+<option value="uk">United Kingdom</option>
+</select>
+
+<label>
+<input id="visa" type="checkbox" checked style="width:auto">
+ Prioritize visa sponsorship listings
+</label>
+
+<button id="searchBtn" onclick="searchJobs()">Search live jobs</button>
+<div id="status" class="status">Ready to search.</div>
+<p class="small">Source: Arbeitnow job board API. Sponsorship and work-permit eligibility must be confirmed with each employer.</p>
+</section>
+
+<section class="panel">
+<h2>Search results</h2>
+<div id="results">Search to see available jobs.</div>
+</section>
+
+<section class="panel">
+<h3>Agent status</h3>
+<p>Live job search: Connected</p>
+<p>Automatic applications: Not connected</p>
+<p>Email sending: Not connected</p>
+<p class="small">This dashboard does not submit applications or send emails yet.</p>
+</section>
+</main>
+
 <script>
-function saveRequest(){const d={roles:document.getElementById('role').value,locations:document.getElementById('place').value,authorization:document.getElementById('visa').value};try{localStorage.setItem('jobfinder_preferences',JSON.stringify(d));document.getElementById('saved').textContent='Preferences saved in this browser on this device.'}catch(e){document.getElementById('saved').textContent='Could not save preferences in this browser.'}}
-</script></body></html>
+const API = "https://jobfinder-ai-agent.sajidaleedahri.workers.dev";
+
+function escapeHTML(value) {
+  return String(value ?? "").replace(/[&<>"']/g, char => ({
+    "&":"&amp;","<":"&lt;",">":"&gt;",
+    '"':"&quot;","'":"&#39;"
+  })[char]);
+}
+
+async function searchJobs() {
+  const keyword = document.getElementById("keyword").value.trim();
+  const country = document.getElementById("country").value;
+  const visa = document.getElementById("visa").checked;
+  const button = document.getElementById("searchBtn");
+  const status = document.getElementById("status");
+  const results = document.getElementById("results");
+
+  button.disabled = true;
+  status.textContent = "Searching live jobs...";
+  results.textContent = "Please wait...";
+
+  try {
+    const params = new URLSearchParams({
+      q: keyword,
+      country: country,
+      visa_sponsorship: String(visa)
+    });
+
+    const response = await fetch(`${API}/api/jobs?${params}`);
+    if (!response.ok) throw new Error("Job server returned an error.");
+
+    const data = await response.json();
+    if (!data.success) throw new Error(data.error || "Search failed.");
+
+    status.textContent =
+      `${data.total} matching jobs found on page ${data.page}.`;
+
+    if (!data.jobs || data.jobs.length === 0) {
+      results.textContent = "No matching jobs on this page. Try another keyword.";
+      return;
+    }
+
+    results.innerHTML = data.jobs.map(job => {
+      const title = escapeHTML(job.title);
+      const company = escapeHTML(job.company_name);
+      const location = escapeHTML(job.location);
+      const type = escapeHTML((job.job_types || []).join(", "));
+      const tags = escapeHTML((job.tags || []).join(", "));
+      const url = job.url || "#";
+
+      return `
+        <article class="job">
+          <h3>${title}</h3>
+          <div class="meta">
+            <b>Company:</b> ${company}<br>
+            <b>Location:</b> ${location}<br>
+            <b>Type:</b> ${type || "Not specified"}<br>
+            <b>Category:</b> ${tags || "Not specified"}<br>
+            <b>Visa filter:</b> ${visa ? "Requested" : "Off"}
+          </div>
+          <p class="small">Visa sponsorship is not independently verified. Confirm directly with the employer.</p>
+          <a class="apply" href="${escapeHTML(url)}" target="_blank" rel="noopener noreferrer">View job / Apply ↗</a>
+        </article>`;
+    }).join("");
+
+  } catch (error) {
+    status.textContent = "Could not load jobs: " + error.message;
+    results.textContent = "Please try again.";
+  } finally {
+    button.disabled = false;
+  }
+}
+</script>
+</body>
+  </html>
+  
